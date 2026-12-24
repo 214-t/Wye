@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3033 // Gate-02</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", monospace; }
+    body {
+      background: #090c10; color: #c9d1d9; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .panel {
+      width: 100%; max-width: 420px; background: #0d1117;
+      border: 1px solid #21262d; border-radius: 10px; padding: 26px 22px;
+    }
+    .tag { font-size: 0.75rem; color: #f85149; letter-spacing: 2px; margin-bottom: 10px; }
+    h1 { font-size: 1.35rem; color: #f0f6fc; margin-bottom: 10px; }
+    p { font-size: 0.88rem; color: #8b949e; line-height: 1.5; margin-bottom: 16px; }
+    input {
+      width: 100%; padding: 12px 14px; background: #010409; color: #f0f6fc;
+      border: 1px solid #30363d; border-radius: 8px; font-size: 1rem; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: #58a6ff; }
+    button {
+      width: 100%; padding: 12px; background: #238636; color: #fff;
+      border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    button:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+    .status {
+      margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 0.86rem;
+      display: none; line-height: 1.45;
+    }
+    .ok { display: block; background: rgba(0,255,136,0.12); border: 1px solid #00ff88; color: #00ff88; }
+    .err { display: block; background: rgba(248,81,73,0.12); border: 1px solid #f85149; color: #ff7b72; }
+    .payload {
+      margin-top: 14px; padding: 14px; border-radius: 8px; background: #010409;
+      border: 1px solid #00ff88; color: #c9d1d9; display: none; font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="tag">GERBANG TERKUNCI // NODE-02</div>
+    <h1>Verifikasi Kunci</h1>
+    <p>Masukkan kode yang kamu dapatkan dari node sebelumnya. Percobaan salah berulang memicu jeda.</p>
+
+    <input type="text" id="codeInput" placeholder="Tempel atau ketik kode..." autocomplete="off" />
+    <button type="button" id="verifyBtn" onclick="checkCode()">Buka Gerbang</button>
+
+    <div class="status" id="statusBox"></div>
+    <div class="payload" id="payloadBox">
+      <strong>Sinyal Terbuka:</strong><br />
+      Fragmen tervalidasi. Siapkan kunci berikutnya untuk Node-03.
+    </div>
+  </div>
+
+  <script>
+    // Disimpan dalam Base64 agar tidak terbaca polos di string perbandingan langsung
+    const EXPECTED_B64 = "a2V5MQ==";
+    let fails = 0;
+
+    function checkCode() {
+      const btn = document.getElementById("verifyBtn");
+      const box = document.getElementById("statusBox");
+      const payload = document.getElementById("payloadBox");
+      const val = document.getElementById("codeInput").value.trim();
+
+      if (btoa(val) === EXPECTED_B64) {
+        box.className = "status ok";
+        box.textContent = "Akses diterima. Kunci cocok.";
+        payload.style.display = "block";
+        fails = 0;
+        return;
+      }
+
+      fails += 1;
+      payload.style.display = "none";
+      const waitSec = Math.min(fails * 2, 10);
+      box.className = "status err";
+      box.textContent = `Kode ditolak (${fails}x). Tunggu ${waitSec} detik sebelum mencoba lagi.`;
+
+      btn.disabled = true;
+      let left = waitSec;
+      const timer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = "Buka Gerbang";
+        } else {
+          btn.textContent = `Cooldown (${left}s)`;
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
